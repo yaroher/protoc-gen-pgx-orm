@@ -2,11 +2,13 @@ package tabletree
 
 import (
 	"fmt"
-	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
-	"google.golang.org/protobuf/compiler/protogen"
-	"google.golang.org/protobuf/reflect/protoreflect"
 	"slices"
 	"strings"
+
+	"google.golang.org/protobuf/compiler/protogen"
+	"google.golang.org/protobuf/reflect/protoreflect"
+
+	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
 )
 
 func NewTypeInfo(

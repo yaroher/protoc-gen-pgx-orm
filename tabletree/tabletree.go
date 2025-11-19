@@ -186,12 +186,17 @@ func CollectTablesFromProto(files []*protogen.File) []*TableNode {
 				panic(fmt.Sprintf("virtual table name is empty in file %s", file.Desc.Name()))
 			}
 			tableName := virtualTable.GetTableName()
+			fields := make([]*Field, 0)
+			for _, virtual := range virtualTable.GetVirtualFields() {
+				fields = append(fields, NewFromNonMessageVirtualField(virtual))
+			}
 			tables = append(tables, &TableNode{
 				GoIdent:         protogen.GoIdent{GoName: tableName},
 				Name:            protoreflect.FullName(tableName),
 				OverrideSqlName: &tableName,
 				Virtual:         true,
 				Constraints:     virtualTable.GetConstraints(),
+				Fields:          fields,
 				OneOfs:          make(map[protoreflect.FullName]*Encapsulation),
 				Embeds:          make(map[protoreflect.FullName]*Encapsulation),
 			})

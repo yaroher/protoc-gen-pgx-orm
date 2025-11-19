@@ -2,15 +2,17 @@ package tabletree
 
 import (
 	"fmt"
+	"strings"
+
 	"github.com/iancoleman/strcase"
-	"github.com/yaroher/protoc-gen-pgx-orm/help"
-	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/compiler/protogen"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
-	"strings"
+
+	"github.com/yaroher/protoc-gen-pgx-orm/help"
+	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
 )
 
 type Field struct {
@@ -91,6 +93,24 @@ func NewFromVirtualField(message *protogen.Message, field *protopgx.SqlVirtualFi
 			ProtoName: string(message.Desc.FullName().Parent() +
 				"." +
 				protoreflect.FullName(strcase.ToCamel(field.GetSqlName()))),
+			TypeInfo: NewTypeInfo(
+				nil,
+				field.GetSqlType(),
+				field.GetIsNullable(),
+				field.GetIsArray(),
+			),
+			Constraint: field.GetConstraints(),
+		},
+	}
+}
+
+func NewFromNonMessageVirtualField(field *protopgx.SqlVirtualField) *Field {
+	if field.GetSqlType() == nil {
+		panic("virtual field must have sql type")
+	}
+	return &Field{
+		ParsedField: &protopgx.ParsedField{
+			Virtual: true,
 			TypeInfo: NewTypeInfo(
 				nil,
 				field.GetSqlType(),
