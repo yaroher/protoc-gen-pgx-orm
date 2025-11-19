@@ -2,6 +2,8 @@ package tabletree
 
 import (
 	"fmt"
+	"strings"
+
 	"github.com/iancoleman/strcase"
 	"github.com/yaroher/protoc-gen-pgx-orm/help"
 	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
@@ -10,7 +12,6 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
-	"strings"
 )
 
 // debugLog prints debug information if debug mode is enabled
@@ -175,6 +176,26 @@ func (t *TableNode) GoName() string {
 func CollectTablesFromProto(files []*protogen.File) []*TableNode {
 	tables := make([]*TableNode, 0)
 	for _, file := range files {
+		fileOpts := file.Desc.Options().(*descriptorpb.FileOptions)
+		fileVirtualTables := proto.GetExtension(fileOpts, protopgx.E_VirtualTables).([]*protopgx.SqlTable)
+		for _, virtualTable := range fileVirtualTables {
+			if !virtualTable.GetGenerate() {
+				continue
+			}
+			if virtualTable.GetTableName() == "" {
+				panic(fmt.Sprintf("virtual table name is empty in file %s", file.Desc.Name()))
+			}
+			tableName := virtualTable.GetTableName()
+			tables = append(tables, &TableNode{
+				GoIdent:         protogen.GoIdent{GoName: tableName},
+				Name:            protoreflect.FullName(tableName),
+				OverrideSqlName: &tableName,
+				Virtual:         true,
+				Constraints:     virtualTable.GetConstraints(),
+				OneOfs:          make(map[protoreflect.FullName]*Encapsulation),
+				Embeds:          make(map[protoreflect.FullName]*Encapsulation),
+			})
+		}
 		if len(file.Messages) == 0 {
 			continue
 		}

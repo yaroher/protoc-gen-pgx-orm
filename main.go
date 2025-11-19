@@ -6,8 +6,11 @@ import (
 	"path"
 	"strings"
 
+	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/compiler/protogen"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/pluginpb"
 
 	"github.com/yaroher/protoc-gen-pgx-orm/help"
@@ -107,6 +110,16 @@ func Generate(p *protogen.Plugin) error {
 	strBuff := bytes.NewBuffer(make([]byte, 0))
 	for _, strs := range createSqls {
 		strBuff.WriteString(strs)
+	}
+	for _, f := range p.Files {
+		fileOpts := f.Desc.Options().(*descriptorpb.FileOptions)
+		fAdditionalCode := proto.GetExtension(fileOpts, protopgx.E_AdditionalCode).([]string)
+		if fAdditionalCode != nil {
+			for _, code := range fAdditionalCode {
+				strBuff.WriteString(code)
+			}
+		}
+
 	}
 	err := os.MkdirAll(path.Dir(SqlOutFile), 0755)
 	if err != nil {
