@@ -9,6 +9,17 @@ import "protopgx/pgx.proto";
 // Тест для FileOptions - добавление дополнительного кода
 option (sql.additional_code) = "-- Custom SQL code for initialization";
 option (sql.additional_code) = "CREATE INDEX IF NOT EXISTS idx_user_email ON users(email);";
+option (sql.virtual_tables) = {
+    generate: true
+    table_name: "used_ip_addresses"
+    virtual_fields: [
+    {
+        sql_name: "ip_address"
+        sql_type: {type: TEXT}
+        constraints: {unique: true}
+    }
+    ]
+};
 
 message Ulid {
     string id = 1;

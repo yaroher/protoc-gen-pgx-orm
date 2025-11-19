@@ -105,12 +105,16 @@ func NewFromVirtualField(message *protogen.Message, field *protopgx.SqlVirtualFi
 }
 
 func NewFromNonMessageVirtualField(field *protopgx.SqlVirtualField) *Field {
+	if field.GetSqlName() == "" {
+		panic("virtual field must have sql name in virtual table")
+	}
 	if field.GetSqlType() == nil {
 		panic("virtual field must have sql type")
 	}
 	return &Field{
 		ParsedField: &protopgx.ParsedField{
-			Virtual: true,
+			Virtual:   true,
+			ProtoName: field.GetSqlName(),
 			TypeInfo: NewTypeInfo(
 				nil,
 				field.GetSqlType(),

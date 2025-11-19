@@ -2,18 +2,20 @@ package orm
 
 import (
 	"bytes"
-	"github.com/iancoleman/strcase"
-	"github.com/yaroher/protoc-gen-pgx-orm/help"
-	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
-	"github.com/yaroher/protoc-gen-pgx-orm/tabletree"
-	"go.uber.org/zap"
-	"golang.org/x/tools/imports"
-	"google.golang.org/protobuf/compiler/protogen"
 	"os"
 	"path"
 	"slices"
 	"strings"
 	"text/template"
+
+	"github.com/iancoleman/strcase"
+	"go.uber.org/zap"
+	"golang.org/x/tools/imports"
+	"google.golang.org/protobuf/compiler/protogen"
+
+	"github.com/yaroher/protoc-gen-pgx-orm/help"
+	"github.com/yaroher/protoc-gen-pgx-orm/protopgx"
+	"github.com/yaroher/protoc-gen-pgx-orm/tabletree"
 )
 
 type GeneratedInfo struct {

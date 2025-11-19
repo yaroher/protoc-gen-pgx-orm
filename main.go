@@ -116,7 +116,7 @@ func Generate(p *protogen.Plugin) error {
 		fAdditionalCode := proto.GetExtension(fileOpts, protopgx.E_AdditionalCode).([]string)
 		if fAdditionalCode != nil {
 			for _, code := range fAdditionalCode {
-				strBuff.WriteString(code)
+				strBuff.WriteString(code + "\n")
 			}
 		}
 
