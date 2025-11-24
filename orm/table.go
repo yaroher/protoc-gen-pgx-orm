@@ -3,6 +3,7 @@ package orm
 import (
 	"context"
 	"errors"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -59,12 +60,12 @@ func (t *table[F, T]) AllFieldsExcept(field ...F) []F {
 		for _, skip := range field {
 			if skip.String() == f.String() {
 				needed = false
+				break
 			}
 		}
 		if needed {
-			continue
+			ret = append(ret, f)
 		}
-		ret = append(ret, f)
 	}
 	return ret
 }
