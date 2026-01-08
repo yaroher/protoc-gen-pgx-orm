@@ -142,12 +142,21 @@ func (t *TableNode) GetVirtualFields() []*Field {
 
 func (t *TableNode) AllUserCasters() []*protopgx.CasterFn {
 	ret := make([]*protopgx.CasterFn, 0)
+	seen := make(map[string]struct{})
 	for _, field := range t.Fields {
 		if field.GetTypeInfo().GetUpCasterFn().GetUserDefined() {
-			ret = append(ret, field.GetTypeInfo().GetUpCasterFn())
+			caster := field.GetTypeInfo().GetUpCasterFn()
+			if _, ok := seen[caster.GetName()]; !ok {
+				seen[caster.GetName()] = struct{}{}
+				ret = append(ret, caster)
+			}
 		}
 		if field.GetTypeInfo().GetDownCasterFn().GetUserDefined() {
-			ret = append(ret, field.GetTypeInfo().GetDownCasterFn())
+			caster := field.GetTypeInfo().GetDownCasterFn()
+			if _, ok := seen[caster.GetName()]; !ok {
+				seen[caster.GetName()] = struct{}{}
+				ret = append(ret, caster)
+			}
 		}
 	}
 	return ret

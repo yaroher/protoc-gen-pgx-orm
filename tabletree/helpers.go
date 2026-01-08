@@ -121,8 +121,13 @@ func userDefinedCastType(left, right string) string {
 const downcastPrefix = "downcast"
 const upcastPrefix = "upcast"
 
-func userDefinedCastName(prefix string, name string) string {
-	return strcase.ToLowerCamel(fmt.Sprintf("%s%s", prefix, name))
+func userDefinedCastName(prefix string, fromType string, toType string) string {
+	return strcase.ToLowerCamel(fmt.Sprintf(
+		"%s%sTo%s",
+		prefix,
+		cleanTypeName(fromType),
+		cleanTypeName(toType),
+	))
 }
 
 // GoSanitized converts a string to a valid Go identifier.

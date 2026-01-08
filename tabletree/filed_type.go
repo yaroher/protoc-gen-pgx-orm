@@ -53,7 +53,7 @@ func getDowncast(field *protogen.Field, info *protopgx.ParsedField_TypeInfo) *pr
 	if info.ForceUserDefineCaster {
 		return &protopgx.CasterFn{
 			Type:          userDefinedCastType(fieldGoType(field), info.PgxType),
-			Name:          userDefinedCastName(downcastPrefix, field.GoName),
+			Name:          userDefinedCastName(downcastPrefix, fieldGoType(field), info.PgxType),
 			CallSignature: plainSignature,
 			UserDefined:   true,
 		}
@@ -82,7 +82,7 @@ func getUpcast(field *protogen.Field, info *protopgx.ParsedField_TypeInfo) *prot
 	if info.ForceUserDefineCaster {
 		return &protopgx.CasterFn{
 			Type:          userDefinedCastType(info.PgxType, fieldGoType(field)),
-			Name:          userDefinedCastName(upcastPrefix, field.GoName),
+			Name:          userDefinedCastName(upcastPrefix, info.PgxType, fieldGoType(field)),
 			CallSignature: plainSignature,
 			UserDefined:   true,
 		}
